@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Guarne - Antioquia</title>
+  <meta name="theme-color" content="#1e7f3a"/>
+  <style>
+    /* =========================
+       Variables y reset
+    ==========================*/
+    :root{
+      --verde: #1e7f3a;         /* principal Guarne */
+      --verde-osc: #136a2a;
+      --dorado: #f6b20a;
+      --azul: #1a73e8;
+      --marfil: #fffaf1;
+      --blanco: #ffffff;
+      --negro: #0b1220;
+      --glass: rgba(255,255,255,.12);
+      --shadow: 0 12px 32px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      font-family: "Segoe UI",system-ui,Roboto,Arial,Helvetica,sans-serif;
+      color:#fff;
+      line-height:1.6;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(246,178,10,.18), transparent 60%),
+        radial-gradient(1000px 600px at 100% 0%, rgba(26,115,232,.18), transparent 55%),
+        linear-gradient(135deg, var(--verde-osc), #20884a 40%, #2f9a57 60%, #3cb371 85%);
+      position:relative; overflow-x:hidden;
+      isolation:isolate;
+    }
+    /* textura sutil */
+    body::before{
+      content:"";
+      position:fixed; inset:0; z-index:-1;
+      background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='6' cy='6' r='1' fill='rgba(255,255,255,0.08)'/%3E%3C/svg%3E");
+      opacity:.5; pointer-events:none;
+    }
+    /* destellos animados */
+    .spark{
+      position:fixed; width:12px; height:12px; border-radius:50%;
+      background:radial-gradient(circle, rgba(255,255,255,.9), rgba(255,255,255,.0) 70%);
+      animation: float 12s linear infinite;
+      filter: blur(.6px); opacity:.5; z-index:-1;
+    }
+    .spark.s1{ top:20%; left:8%; animation-duration:14s }
+    .spark.s2{ top:75%; left:15%; animation-duration:18s }
+    .spark.s3{ top:50%; left:85%; animation-duration:16s }
+    .spark.s4{ top:15%; left:60%; animation-duration:20s }
+    @keyframes float{
+      0%{ transform:translateY(0) translateX(0) scale(1)}
+      50%{ transform:translateY(-30px) translateX(10px) scale(1.2)}
+      100%{ transform:translateY(0) translateX(0) scale(1)}
+    }
+
+    /* =========================
+       Navegación
+    ==========================*/
+    .nav{
+      position:fixed; inset-inline:0; top:0; z-index:1000;
+      background: rgba(10,26,18,.55);
+      backdrop-filter: blur(10px) saturate(140%);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .nav-inner{
+      max-width:1200px; margin:0 auto; padding:10px 18px;
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+    }
+    .brand{ display:flex; align-items:center; gap:12px }
+    .brand img{
+      width:40px; height:40px; border-radius:12px; object-fit:cover;
+      border:2px solid rgba(255,255,255,.25);
+      box-shadow:0 6px 18px rgba(0,0,0,.35);
+    }
+    .brand h1{ font-size:1.05rem; letter-spacing:.3px }
+    .brand .tag{ color:var(--dorado); font-weight:800 }
+    .menu{ list-style:none; display:flex; gap:14px; align-items:center }
+    .menu a{
+      color:#eafff3; text-decoration:none; font-weight:700; font-size:.96rem;
+      padding:10px 12px; border-radius:999px; transition: all .2s;
+    }
+    .menu a:hover{ background:rgba(255,255,255,.12) }
+    .menu-btn{ display:none; font-size:1.6rem; background:none; border:0; color:#eefef3 }
+
+    @media (max-width:900px){
+      .menu{ display:none; position:absolute; left:0; right:0; top:58px; padding:10px; flex-direction:column; background:rgba(10,26,18,.95) }
+      .menu.open{ display:flex }
+      .menu-btn{ display:inline-block }
+    }
+
+    /* =========================
+       Hero
+    ==========================*/
+    .hero{
+      position:relative; min-height:78vh; display:grid; place-items:center; text-align:center;
+      background: url('parque.webp') center/cover no-repeat fixed; /* TODO: tu imagen hero */
+      margin-top:58px; isolation:isolate;
+    }
+    .hero::after{
+      content:""; position:absolute; inset:0;
+      background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.45));
+      z-index:0;
+    }
+    .hero-inner{ position:relative; z-index:1; padding:60px 20px; max-width:980px }
+    .pill{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:7px 12px; border-radius:999px;
+      background:rgba(255,255,255,.14); font-weight:800
+    }
+    .hero-title{
+      font-size: clamp(2.2rem, 5.2vw, 3.5rem); margin:14px 0 10px; line-height:1.05;
+      text-shadow: 0 10px 40px rgba(0,0,0,.5)
+    }
+    .hero-sub{ font-size: clamp(1rem,1.8vw,1.25rem); opacity:.96 }
+
+    .cta{ margin-top:22px; display:inline-flex; gap:10px; flex-wrap:wrap; justify-content:center }
+    .btn{
+      appearance:none; border:0; cursor:pointer; font-weight:900; letter-spacing:.2px;
+      padding:12px 18px; border-radius:12px; transition: transform .06s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn-primary{ background:var(--dorado); color:#1b1b1b; box-shadow: var(--shadow) }
+    .btn-primary:hover{ transform: translateY(-1px) }
+    .btn-ghost{ background: rgba(255,255,255,.10); color:#fff; border:1px solid rgba(255,255,255,.18) }
+
+    /* separadores luminosos */
+    .divider{
+      height:2px; background:linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+      margin:20px auto; width:min(90%, 680px)
+    }
+
+    /* =========================
+       Secciones base
+    ==========================*/
+    .section{ padding:72px 20px }
+    .container{ max-width:1200px; margin:0 auto }
+    .section h2{
+      font-size: clamp(1.6rem, 3vw, 2.3rem); margin:0 0 18px; color: #fff;
+      text-shadow: 0 8px 22px rgba(0,0,0,.5)
+    }
+    .lead{ font-size:1.12rem; color:#f0fff5 }
+    .grid{ display:grid; gap:22px }
+    .grid.cols-3{ grid-template-columns: repeat(3, 1fr) }
+    .grid.cols-2{ grid-template-columns: repeat(2, 1fr) }
+    .card{
+      background: var(--glass); border:1px solid rgba(255,255,255,.12); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow:hidden; transform: translateY(6px);
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+    .card:hover{ transform: translateY(0); box-shadow: 0 18px 40px rgba(0,0,0,.45); border-color: rgba(255,255,255,.25) }
+    .media{ height: 200px; background:#e2f5ea; background-size:cover; background-position:center }
+    .content{ padding:18px }
+    .badge{ display:inline-block; background:#eafff3; color:#126a2a; padding:6px 10px; border-radius:999px; font-size:.78rem; font-weight:900; letter-spacing:.3px }
+
+    /* =========================
+       Galerías y Lightbox
+    ==========================*/
+    .gallery{ display:grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap:16px }
+    .gallery img, .thumb{
+      width:100%; height: 220px; object-fit:cover; border-radius: 14px; box-shadow: var(--shadow);
+      cursor: zoom-in; transition: transform .3s ease, box-shadow .3s ease;
+    }
+    .gallery img:hover, .thumb:hover{ transform: scale(1.04); box-shadow: 0 18px 40px rgba(0,0,0,.45) }
+
+    .modal{
+      display:none; position:fixed; inset:0; z-index:2000; background: rgba(0,0,0,.9);
+      padding:60px 20px;
+    }
+    .modal-content{ display:block; margin:auto; width:min(90%, 980px); border-radius:12px }
+    .close{
+      position: absolute; top:20px; right:26px; color:#fff; font-size:42px; line-height:1; font-weight:900; cursor:pointer
+    }
+
+    /* =========================
+       Logos flotantes (decor)
+    ==========================*/
+    .logos{
+      display:flex; gap:12px; align-items:center;
+    }
+    .logo-chip{
+      display:inline-flex; align-items:center; gap:8px; padding:8px 12px;
+      border-radius:999px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2);
+      font-weight:800; box-shadow: var(--shadow);
+      animation: bob 4s ease-in-out infinite;
+    }
+    .logo-chip img{ width:20px; height:20px; object-fit:contain }
+    @keyframes bob{ 0%,100%{ transform: translateY(0) } 50%{ transform: translateY(-4px)} }
+
+    /* =========================
+       Scroll reveal (latencia)
+    ==========================*/
+    .reveal{ opacity:0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease }
+    .reveal.show{ opacity:1; transform: translateY(0) }
+    .delay-1{ transition-delay: .1s }
+    .delay-2{ transition-delay: .2s }
+    .delay-3{ transition-delay: .3s }
+    .delay-4{ transition-delay: .4s }
+
+    /* =========================
+       Footer
+    ==========================*/
+    footer{
+      background: rgba(10,26,18,.7); border-top:1px solid rgba(255,255,255,.12);
+      padding:32px 20px; margin-top:48px; text-align:center
+    }
+    .credits{ color:#e6fff2 }
+
+    /* Responsive */
+    @media (max-width:980px){
+      .grid.cols-3{ grid-template-columns: 1fr 1fr }
+      .grid.cols-2{ grid-template-columns: 1fr }
+    }
+    @media (max-width:720px){
+      .hero{ min-height:66vh; background-attachment: scroll }
+      .gallery img, .thumb{ height:200px }
+    }
+  </style>
+</head>
+<body>
+  <!-- destellos -->
+  <span class="spark s1"></span>
+  <span class="spark s2"></span>
+  <span class="spark s3"></span>
+  <span class="spark s4"></span>
+
+  <!-- ====== NAV ====== -->
+  <header class="nav" aria-label="Barra de navegación">
+    <div class="nav-inner">
+      <div class="brand">
+        <img src="escudo.png" alt="Escudo de Guarne" /> <!-- TODO: tu logo -->
+        <h1>Guarne · <span class="tag">Antioquia</span></h1>
+      </div>
+      <button class="menu-btn" aria-label="Abrir menú" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
+      <ul id="menu" class="menu" aria-label="Navegación principal">
+        <li><a href="#inicio">Inicio</a></li>
+        <li><a href="#historia">Historia</a></li>
+        <li><a href="#cultura">Cultura</a></li>
+        <li><a href="#turismo">Turismo</a></li>
+        <li><a href="#gastronomia">Gastronomía</a></li>
+        <li><a href="#arte">Arte</a></li>
+        <li><a href="#festividades">Festividades</a></li>
+        <li><a href="#musica">Música</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+     
+    </div>
+  </header>
+
+  <!-- ====== HERO ====== -->
+  <section id="inicio" class="hero" role="banner" aria-label="Bienvenida">
+    <div class="hero-inner reveal">
+      <span class="pill">🌿 Puerta del Oriente Antioqueño</span>
+      <h2 class="hero-title">Guarne: naturaleza, tradición y progreso</h2>
+      <p class="hero-sub">Entre montañas, cafetales y gente cálida; con un parque central icónico y una iglesia que cuenta historias.</p>
+      <div class="divider"></div>
+      <div class="cta">
+        <a class="btn btn-primary" href="#turismo">Explorar atractivos</a>
+        <a class="btn btn-ghost" href="#historia">Conoce su historia</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== HISTORIA ====== -->
+  <section id="historia" class="section">
+    <div class="container">
+      <h2 class="reveal">Historia de Guarne</h2>
+      <p class="lead reveal delay-1">
+        Fundado en 1816, Guarne se consolidó como punto estratégico entre Medellín y el Oriente. El
+        parque principal y la Iglesia de Nuestra Señora de la Candelaria son testigos de un legado
+        marcado por la arriería, la agricultura y el comercio regional.
+      </p>
+
+      <div class="grid cols-2">
+        <article class="card reveal delay-1">
+          <div class="media" style="background-image:url('parque.webp')" role="img" aria-label="Parque principal de Guarne"></div>
+          <div class="content">
+            <span class="badge">Parque</span>
+            <h3>Parque principal</h3>
+            <p>Centro de encuentro social y cultural, rodeado de comercio y arquitectura tradicional.</p>
+          </div>
+        </article>
+        <article class="card reveal delay-2">
+          <div class="media" style="background-image:url('iglesia.jpg')" role="img" aria-label="Iglesia de Nuestra Señora de la Candelaria"></div>
+          <div class="content">
+            <span class="badge">Iglesia</span>
+            <h3>Ntra. Sra. de la Candelaria</h3>
+            <p>Ícono de la fe y la memoria local, protagonista de procesiones y celebraciones patronales.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== CULTURA ====== -->
+  <section id="cultura" class="section">
+    <div class="container">
+      <h2 class="reveal">Cultura</h2>
+      <p class="lead reveal delay-1">
+        La cultura guarneña se vive en la calle: ferias, artesanías, danza y gastronomía paisa. La identidad rural
+        se integra con propuestas contemporáneas en música y arte urbano.
+      </p>
+      <div class="grid cols-3">
+        <article class="card reveal delay-1">
+          <div class="media" style="background-image:url('artesanias.jpg')" role="img" aria-label="Artesanías"></div>
+          <div class="content">
+            <span class="badge">Artesanías</span>
+            <h3>Oficio y tradición</h3>
+            <p>Madera, tejido y cerámica que cuentan historias familiares.</p>
+          </div>
+        </article>
+        <article class="card reveal delay-2">
+          <div class="media" style="background-image:url('forclor.jpeg')" role="img" aria-label="Danza folclórica"></div>
+          <div class="content">
+            <span class="badge">Danza</span>
+            <h3>Folclor paisa</h3>
+            <p>Grupos locales preservan pasos, vestuario y ritmos de antaño.</p>
+          </div>
+        </article>
+        <article class="card reveal delay-3">
+          <div class="media" style="background-image:url('gastronomia1.jpg')" role="img" aria-label="Gastronomía"></div>
+          <div class="content">
+            <span class="badge">Sabores</span>
+            <h3>Fogón antioqueño</h3>
+            <p>Fogones de leña, arepas de maíz, sancochos y postres tradicionales.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== TURISMO ====== -->
+  <section id="turismo" class="section">
+    <div class="container">
+      <h2 class="reveal">Turismo y Naturaleza</h2>
+      <p class="lead reveal delay-1">
+        Senderos, quebradas y miradores invitan al ecoturismo y al descanso. Rutas de baja y media exigencia
+        se disfrutan con guías locales y buenas prácticas ambientales.
+      </p>
+
+      <div class="grid cols-2">
+        <article class="card reveal delay-1">
+          <div class="media" style="background-image:url('paisaje.png')" role="img" aria-label="Paisajes de Guarne"></div>
+          <div class="content">
+            <h3>Miradores rurales</h3>
+            <p>Vistas panorámicas con cielos limpios y montañas onduladas.</p>
+            <span class="badge">📸 Foto imperdible</span>
+          </div>
+        </article>
+        <article class="card reveal delay-2">
+          <div class="media" style="background-image:url('sendero.jpeg')" role="img" aria-label="Sendero ecológico"></div>
+          <div class="content">
+            <h3>Senderismo</h3>
+            <p>Rutas junto a quebradas y bosques, ideales para conectar con la naturaleza.</p>
+            <span class="badge">🌿 Naturaleza</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== GASTRONOMÍA ====== -->
+  <section id="gastronomia" class="section">
+    <div class="container">
+      <h2 class="reveal">Gastronomía</h2>
+      <p class="lead reveal delay-1">
+        La mesa guarneña honra la tradición: bandeja paisa, arepas, fríjoles y sancochos. También crecen
+        cafés de origen y panaderías artesanales con recetas familiares.
+      </p>
+      <div class="gallery">
+        <img class="reveal delay-1" src="gastronomia2.jpg" alt="Plato típico 1"> <!-- TODO -->
+        <img class="reveal delay-2" src="gastronomia3.jpg" alt="Plato típico 2"> <!-- TODO -->
+        <img class="reveal delay-3" src="bandeja.jpg" alt="Bandeja paisa">       <!-- TODO -->
+        <img class="reveal delay-4" src="arepa.webp" alt="Arepa antioqueña">     <!-- TODO -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== ARTE ====== -->
+  <section id="arte" class="section">
+    <div class="container">
+      <h2 class="reveal">Arte y Tradición</h2>
+      <p class="lead reveal delay-1">
+        Entre murales, esculturas y música parrandera, el arte local impulsa procesos comunitarios y
+        embellece espacios públicos con identidad paisa.
+      </p>
+      <div class="gallery">
+        <img class="reveal delay-1" src="mural.jpeg" alt="Mural en Guarne">  <!-- TODO -->
+        <img class="reveal delay-2" src="mural2.jpg" alt="Arte urbano">      <!-- TODO -->
+        <img class="reveal delay-3" src="artesano.jpeg" alt="Artesano local"> <!-- TODO -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== FESTIVIDADES ====== -->
+  <section id="festividades" class="section">
+    <div class="container">
+      <h2 class="reveal">Festividades y Ferias</h2>
+      <p class="lead reveal delay-1">
+        Las fiestas de Guarne reúnen música, desfiles, gastronomía y deporte. Desfiles de comparsas,
+        tarimas en el parque y ferias artesanales animan cada temporada.
+      </p>
+
+      <div class="grid cols-3">
+        <article class="card reveal delay-1">
+          <div class="media" style="background-image:url('fiesta.jpg')" role="img" aria-label="Tarima en el parque central"></div>
+          <div class="content">
+            <span class="badge">🎉 Fiesta</span>
+            <h3>Tarima Parque Central</h3>
+            <p>Conciertos y presentaciones en el corazón del municipio.</p>
+          </div>
+        </article>
+        <article class="card reveal delay-2">
+          <div class="media" style="background-image:url('desfile.jpeg')" role="img" aria-label="Desfile de comparsas"></div>
+          <div class="content">
+            <span class="badge">🎭 Comparsas</span>
+            <h3>Desfile Tradicional</h3>
+            <p>Colores, trajes y alegría recorren las principales vías.</p>
+          </div>
+        </article>
+        <article class="card reveal delay-3">
+          <div class="media" style="background-image:url('artesana.jpg')" role="img" aria-label="Feria artesanal"></div>
+          <div class="content">
+            <span class="badge">🧺 Feria</span>
+            <h3>Feria Artesanal</h3>
+            <p>Productos locales y sabores típicos para todos los visitantes.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="gallery" style="margin-top:18px">
+        <img class="reveal delay-1" src="fiesta2.jpg" alt="Público en concierto">   <!-- TODO -->
+        <img class="reveal delay-2" src="polvora.jpg" alt="Juegos pirotécnicos">   <!-- TODO -->
+        <img class="reveal delay-3" src="gastronomia.jpg" alt="Puestos de comida"> <!-- TODO -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== MÚSICA ====== -->
+  <section id="musica" class="section">
+    <div class="container">
+      <h2 class="reveal">Música en Guarne</h2>
+      <p class="lead reveal delay-1">
+        Bandas juveniles, chirimías y música parrandera animan parques y festivales. También hay
+        propuestas de rock, pop y fusiones locales que crecen cada año.
+      </p>
+
+      <div class="grid cols-3">
+        <article class="card reveal delay-1">
+          <div class="media" style="background-image:url('banda.jpg')" role="img" aria-label="Banda juvenil"></div>
+          <div class="content">
+            <span class="badge">🎺 Banda</span>
+            <h3>Banda Juvenil</h3>
+            <p>Procesos formativos que llevan talento a los escenarios.</p>
+          </div>
+        </article>
+        <article class="card reveal delay-2">
+          <div class="media" style="background-image:url('parranda.jpg')" role="img" aria-label="Música parrandera"></div>
+          <div class="content">
+            <span class="badge">🎶 Parranda</span>
+            <h3>Parrandera Paisa</h3>
+            <p>Fiesta, tiples y requintos con sello antioqueño.</p>
+          </div>
+        </article>
+        <article class="card reveal delay-3">
+          <div class="media" style="background-image:url('fusion.jpg')" role="img" aria-label="Fusiones modernas"></div>
+          <div class="content">
+            <span class="badge">🎧 Fusión</span>
+            <h3>Rock/Pop Local</h3>
+            <p>Bandas emergentes con fusiones contemporáneas.</p>
+          </div>
+        </article>
+      </div>
+
+      <p class="lead reveal delay-2" style="margin-top:16px; text-align:center">
+        <span class="badge">Géneros</span> Parrandera · Pasillo · Bambuco · Rock · Pop · Fusión
+      </p>
+    </div>
+  </section>
+
+  <!-- ====== CONTACTO ====== -->
+  <section id="contacto" class="section">
+    <div class="container">
+      <h2 class="reveal">Contacto</h2>
+      <p class="lead reveal delay-1">¿Quieres aportar fotos, datos o eventos? ¡Escríbenos y fortalezcamos este micrositio de Guarne!</p>
+      <form class="card content reveal delay-2" onsubmit="handleSubmit(event)">
+        <div class="grid cols-2" style="gap:14px">
+          <div>
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" type="text" placeholder="Tu nombre" required style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.15);color:#fff"/>
+          </div>
+          <div>
+            <label for="email">Correo electrónico</label>
+            <input id="email" name="email" type="email" placeholder="tucorreo@ejemplo.com" required style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.15);color:#fff"/>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <label for="asunto">Asunto</label>
+          <select id="asunto" name="asunto" style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.15);color:#fff">
+            <option>Comentarios</option>
+            <option>Aportes culturales</option>
+            <option>Turismo</option>
+            <option>Eventos</option>
+            <option>Otros</option>
+          </select>
+        </div>
+        <div style="margin-top:12px">
+          <label for="mensaje">Mensaje</label>
+          <textarea id="mensaje" name="mensaje" placeholder="Cuéntanos tu idea…" style="width:100%;min-height:120px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.15);color:#fff"></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit" style="margin-top:12px">Enviar</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ====== FOOTER ====== -->
+  <footer role="contentinfo">
+    <p class="credits">🌿 Guarne – Antioquia | Colores de vida, tradición y progreso</p>
+    <p class="credits">© <span id="year"></span> Micrositio educativo y cultural.</p>
+  </footer>
+
+  <!-- ====== MODAL (lightbox) ====== -->
+  <div id="modal" class="modal" aria-hidden="true">
+    <span class="close" aria-label="Cerrar">&times;</span>
+    <img class="modal-content" id="imgModal" alt="">
+  </div>
+
+  <script>
+    // Año dinámico
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Lightbox: abre cualquier imagen de .gallery o .media (si tiene data-full)
+    const modal = document.getElementById("modal");
+    const modalImg = document.getElementById("imgModal");
+    const closeBtn = document.getElementsByClassName("close")[0];
+
+    function bindLightbox(){
+      const imgs = document.querySelectorAll(".gallery img, .card .media");
+      imgs.forEach(el=>{
+        if(el.tagName === 'DIV'){ // media background: permitir data-full opcional
+          el.style.cursor = 'zoom-in';
+          el.addEventListener('click', ()=>{
+            const bg = el.style.backgroundImage;
+            const url = bg.slice(5, -2); // extrae url('...')
+            modal.style.display="block"; modalImg.src = url;
+          });
+        } else {
+          el.addEventListener("click", ()=>{
+            modal.style.display="block"; modalImg.src = el.src;
+          });
+        }
+      });
+    }
+    bindLightbox();
+
+    closeBtn.onclick = () => modal.style.display = "none";
+    window.onclick = (e)=>{ if(e.target==modal){ modal.style.display="none"; } };
+
+    // Scroll reveal (latencia escalonada)
+    const revealEls = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          entry.target.classList.add('show');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: .15 });
+
+    revealEls.forEach(el=> io.observe(el));
+
+    // Enviar formulario (demo)
+    function handleSubmit(e){
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      alert('¡Gracias, ' + data.nombre + '! Tu mensaje fue recibido.');
+      e.target.reset();
+    }
+  </script>
+</body>
+</html>
